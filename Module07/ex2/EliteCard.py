@@ -26,7 +26,6 @@ class EliteCard(Card, Combatable, Magical):
         self.health: int = health
         self.mana_pool: int = mana_pool
 
-    # Card contract
     def play(self, game_state: dict) -> dict:
         return {
             "card_played": self.name,
