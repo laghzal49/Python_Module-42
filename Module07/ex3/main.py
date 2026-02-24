@@ -9,28 +9,32 @@ from .AggressiveStrategy import AggressiveStrategy
 
 
 def main() -> None:
-    print("=== DataDeck Game Engine ===")
-    print("Configuring Fantasy Card Game...")
+    try:
+        print("=== DataDeck Game Engine ===")
+        print("Configuring Fantasy Card Game...")
 
-    engine = GameEngine()
-    factory = FantasyCardFactory(rng=random.Random(42))
-    strategy = AggressiveStrategy(starting_mana=6)
+        engine = GameEngine()
+        factory = FantasyCardFactory(rng=random.Random(42))
+        strategy = AggressiveStrategy(starting_mana=6)
 
-    engine.configure_engine(factory, strategy)
+        engine.configure_engine(factory, strategy)
 
-    print(f"Factory: {type(factory).__name__}")
-    print(f"Strategy: {strategy.get_strategy_name()}")
-    print(f"Available types: {factory.get_supported_types()}")
+        print(f"Factory: {type(factory).__name__}")
+        print(f"Strategy: {strategy.get_strategy_name()}")
+        print(f"Available types: {factory.get_supported_types()}")
 
-    print("Simulating aggressive turn...")
-    result = engine.simulate_turn()
+        print("Simulating aggressive turn...")
+        result = engine.simulate_turn()
 
-    print("Hand:", result["hand"])
-    print("Turn execution:")
-    print(result["turn_execution"])
-    print("Game Report:")
-    print(result["game_report"])
-    print("Abstract Factory + Strategy Pattern: Maximum flexibility achieved!")
+        print("Hand:", result["hand"])
+        print("Turn execution:")
+        print(result["turn_execution"])
+        print("Game Report:")
+        print(result["game_report"])
+        print("Abstract Factory + Strategy Pattern"
+              ": Maximum flexibility achieved!")
+    except Exception as e:
+        print(f"Error in {e}")
 
 
 if __name__ == "__main__":
