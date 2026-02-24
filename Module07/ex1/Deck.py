@@ -12,9 +12,9 @@ class Deck:
         self.cards.append(card)
 
     def remove_card(self, card_name: str) -> bool:
-        for i, card in enumerate(self.cards):
+        for card in self.cards:
             if card.name == card_name:
-                del self.cards[i]
+                self.cards.remove(card)
                 return True
         return False
 

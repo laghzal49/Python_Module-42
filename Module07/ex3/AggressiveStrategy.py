@@ -6,7 +6,7 @@ from typing import Any, Dict, List
 
 class AggressiveStrategy:
     """
-    Aggressive idea (kept simple):
+    Aggressive idea :
     - Play lowest-cost cards first until mana runs out
     - Prefer playing creatures for board presence
     - Then cast damage spells
@@ -50,10 +50,8 @@ class AggressiveStrategy:
         mana_used = 0
         damage_dealt = 0
 
-        # very simple "enemy targets"
         targets = self.prioritize_targets(["Enemy Player"])
 
-        # play cards while possible
         remaining_hand: List[Any] = []
         for card in hand_sorted:
             if not hasattr(card, "is_playable") or not hasattr(card, "play"):
@@ -67,13 +65,10 @@ class AggressiveStrategy:
                 mana_used += used
                 available_mana -= used
 
-                # if it's a creature, add to battlefield
                 if _type(card) == "Creature":
                     battlefield.append(card)
 
-                # if it's a damage spell, count some damage in report
                 effect = str(result.get("effect", ""))
-                # keep it simple: parse a number if present
                 for tok in effect.replace(",", " ").split():
                     if tok.isdigit():
                         damage_dealt += int(tok)
