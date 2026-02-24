@@ -20,7 +20,6 @@ class FantasyCardFactory(CardFactory):
     def create_creature(self, name_or_power: str | int | None = None) -> Card:
         if isinstance(name_or_power, str):
             name = name_or_power
-            # pick stats based on name-ish
             if "Dragon" in name:
                 return CreatureCard(name, 5, "Legendary", 7, 5)
             return CreatureCard(name, 2, "Common", 3, 2)
@@ -30,7 +29,6 @@ class FantasyCardFactory(CardFactory):
             return CreatureCard("Custom Creature", max(1, power // 2),
                                 "Rare", power, max(1, power - 1))
 
-        # default random
         if self._rng.random() < 0.5:
             return CreatureCard("Fire Dragon", 5, "Legendary", 7, 5)
         return CreatureCard("Goblin Warrior", 2, "Common", 3, 2)
@@ -42,7 +40,6 @@ class FantasyCardFactory(CardFactory):
             return SpellCard("Fireball", 4, "Rare", "damage")
 
         if isinstance(name_or_power, int):
-            # power not required in ex1 spell; keep effect_type only
             return SpellCard("Arcane Blast", 3, "Common", "damage")
 
         return SpellCard("Lightning Bolt", 3, "Common", "damage")
@@ -57,7 +54,8 @@ class FantasyCardFactory(CardFactory):
 
         if isinstance(name_or_power, int):
             dur = max(1, name_or_power)
-            return ArtifactCard("Durability Relic", 2, "Common", dur, "Permanent: test effect")
+            return ArtifactCard("Durability Relic", 2,
+                                "Common", dur, "Permanent: test effect")
 
         return ArtifactCard("Mana Ring", 2, "Rare", 3, "+1 mana per turn")
 
