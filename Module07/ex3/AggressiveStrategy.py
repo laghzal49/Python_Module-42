@@ -1,20 +1,21 @@
 from typing import Any, Dict, List
 
+from ex3.GameStrategy import GameStrategy
 
-class AggressiveStrategy:
+
+class AggressiveStrategy(GameStrategy):
     """
-    Aggressive idea :
+    Aggressive strategy:
+    - Play creatures first, then spells, then artifacts
     - Play lowest-cost cards first until mana runs out
-    - Prefer playing creatures for board presence
-    - Then cast damage spells
-    - Attack the highest-priority target(s)
+    - Attack the enemy player directly
     """
 
     def __init__(self, starting_mana: int = 6) -> None:
         self.starting_mana = starting_mana
 
     def get_strategy_name(self) -> str:
-        return "AggressiveStrategy"
+        return self.__class__.__name__
 
     def prioritize_targets(self, available_targets: List[Any]) -> List[Any]:
         if not available_targets:
@@ -22,34 +23,39 @@ class AggressiveStrategy:
         strings = [t for t in available_targets if isinstance(t, str)]
         others = [t for t in available_targets if not isinstance(t, str)]
         strings.sort(
-            key=lambda s: 0 if s.lower() in ("enemy player", "player") else 1)
+            key=lambda s: 0 if s.lower() in ("enemy player", "player") else 1
+        )
         return strings + others
 
     def execute_turn(
-            self, hand: List[Any], battlefield: List[Any]) -> Dict[str, Any]:
+        self, hand: List[Any], battlefield: List[Any]
+    ) -> Dict[str, Any]:
+
         available_mana = self.starting_mana
+        type_rank = {"Creature": 0, "Spell": 1, "Artifact": 2}
+
+        def _info(card: Any) -> dict:
+            return getattr(card, "get_card_info", lambda: {})()
 
         def _cost(card: Any) -> int:
-            info = getattr(card, "get_card_info", lambda: {})()
-            c = info.get("cost", 999999)
+            c = _info(card).get("cost", 999999)
             return int(c) if isinstance(c, int) else 999999
 
         def _type(card: Any) -> str:
-            info = getattr(card, "get_card_info", lambda: {})()
-            t = info.get("type", "")
-            return str(t)
+            return str(_info(card).get("type", ""))
 
-        type_rank = {"Creature": 0, "Spell": 1, "Artifact": 2}
+        # --- Sort hand: creatures first, then by cost ---
         hand_sorted = sorted(
-            hand, key=lambda c: (type_rank.get(_type(c), 99), _cost(c)))
+            hand,
+            key=lambda c: (type_rank.get(_type(c), 99), _cost(c))
+        )
 
         cards_played: List[str] = []
+        remaining_hand: List[Any] = []
         mana_used = 0
         damage_dealt = 0
 
-        targets = self.prioritize_targets(["Enemy Player"])
-
-        remaining_hand: List[Any] = []
+        # --- Phase 1: Play cards ---
         for card in hand_sorted:
             if not hasattr(card, "is_playable") or not hasattr(card, "play"):
                 remaining_hand.append(card)
@@ -57,45 +63,46 @@ class AggressiveStrategy:
 
             if card.is_playable(available_mana):
                 result = card.play({"available_mana": available_mana})
-                cards_played.append(result.get("card_played", str(card)))
-                used = int(result.get("mana_used", 0))
-                mana_used += used
-                available_mana -= used
+
+                name = result.get("card_played", str(card))
+                cards_played.append(name)
+
+                spent = int(result.get("mana_used", 0))
+                mana_used += spent
+                available_mana -= spent
+
+                damage_dealt += int(result.get("damage", 0))
 
                 if _type(card) == "Creature":
                     battlefield.append(card)
-
-                effect = str(result.get("effect", ""))
-                for tok in effect.replace(",", " ").split():
-                    if tok.isdigit():
-                        damage_dealt += int(tok)
-                        break
             else:
                 remaining_hand.append(card)
 
+        # --- Phase 2: Attack with all creatures ---
+        targets = self.prioritize_targets(["Enemy Player"])
         targets_attacked: List[str] = []
+
         if targets:
-            target = targets[0]
-            target_name = target if isinstance(target, str) else str(target)
+            target_name = str(targets[0])
 
             for creature in battlefield:
                 if hasattr(creature, "attack_target"):
                     res = creature.attack_target(target_name)
                     targets_attacked.append(target_name)
-                    dmg = res.get("damage_dealt")
+                    dmg = res.get("damage_dealt", 0)
                     if isinstance(dmg, int):
                         damage_dealt += dmg
+
                 elif hasattr(creature, "attack"):
                     res = creature.attack(target_name)
                     targets_attacked.append(target_name)
-                    dmg = res.get("damage")
+                    dmg = res.get("damage", 0)
                     if isinstance(dmg, int):
                         damage_dealt += dmg
 
         return {
             "strategy": self.get_strategy_name(),
             "hand_size_start": len(hand),
-            "battlefield_size_start": len(battlefield),
             "actions": {
                 "cards_played": cards_played,
                 "mana_used": mana_used,
