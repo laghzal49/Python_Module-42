@@ -21,6 +21,7 @@ def check_dependencies(requirements: List[Tuple[str, str]]) -> bool:
 
 
 def main() -> None:
+    """main execution function — checks dependencies, establishes connection"""
     print("LOADING STATUS: Loading programs...")
 
     required_modules = [
@@ -56,9 +57,8 @@ def main() -> None:
     # 1000 rows, 2 columns of random floats between 0.0 and 1.0
     data = np.random.rand(1000, 2)
     df = pd.DataFrame(data, columns=['Signal_X', 'Signal_Y'])
-
     plt.figure(figsize=(8, 6))
-    plt.scatter(df['Signal_X'], df['Signal_Y'], color="#000000")
+    plt.scatter(df['Signal_X'], df['Signal_Y'], color="#F80000")
     plt.title('Matrix Signal Anomalies')
 
     # save chart as image instead of displaying it
