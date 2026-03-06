@@ -9,8 +9,8 @@ class SpaceStation(BaseModel):
     crew_size: int = Field(ge=1, le=20)
     power_level: float = Field(ge=0.0, le=100.0)
     oxygen_level: float = Field(ge=0.0, le=100.0)
-    last_maintenance: datetime
-    is_operational: bool = True
+    last_maintenance: datetime = Field()
+    is_operational: bool = Field(default=True)
     notes: Optional[str] = Field(default=None, max_length=200)
 
 
@@ -36,6 +36,14 @@ def main():
         t = "Operational" if station.is_operational is True else "false"
         print(f"Status: {t}")
         print(start[1])
+        station = SpaceStation(
+            station_id="ISS001",
+            name="International Space Station",
+            crew_size=210,
+            power_level=85.5,
+            oxygen_level=92.3,
+            last_maintenance="2026-03-01T12:00:00"
+        )
     except ValidationError as e:
         print("Expected validation error:")
         print(e.errors()[0]['msg'])
