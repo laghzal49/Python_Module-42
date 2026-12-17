@@ -1,3 +1,4 @@
+import argparse
 import sys
 import importlib
 from typing import List, Tuple
@@ -20,8 +21,12 @@ def check_dependencies(requirements: List[Tuple[str, str]]) -> bool:
     return all_passed  # False if any module missing
 
 
-def main() -> None:
-    """main execution function — checks dependencies, establishes connection"""
+def main(argv: list[str] | None = None) -> None:
+    """Generate a chart; optionally omit the connectivity check."""
+    parser = argparse.ArgumentParser(description="Generate the signal analysis chart.")
+    parser.add_argument("--offline", action="store_true",
+                        help="skip the external connectivity check")
+    args = parser.parse_args(argv)
     print("LOADING STATUS: Loading programs...")
 
     required_modules = [
@@ -42,17 +47,15 @@ def main() -> None:
     import matplotlib.pyplot as plt
     import requests
 
-    print("\nEstablishing connection...")
-
-    # timeout=5 — give up if no response within 5 seconds
-    response = requests.get("https://httpbin.org/get", timeout=5)
-
-    # status 200 = success, anything else = problem
-    if response is None or response.status_code != 200:
-        print("[FAIL] Network connection failed.")
-        sys.exit(1)
-
-    print("[OK] Connection secured.")
+    if not args.offline:
+        print("\nEstablishing connection...")
+        try:
+            response = requests.get("https://httpbin.org/get", timeout=5)
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            print(f"[FAIL] Network connection failed: {exc}", file=sys.stderr)
+            sys.exit(1)
+        print("[OK] Connection secured.")
 
     # 1000 rows, 2 columns of random floats between 0.0 and 1.0
     data = np.random.rand(1000, 2)
